@@ -20,6 +20,8 @@ Then, to start the pipeline:
 1) screen -rd 29525
 2) python software/BGreduce/pipeline.py --telescope css --reduce_science False --mode day/night --start correct/late --date yyyy/mm/dd --cpu 20
 
+If the screens aren't running, see the bottom note on how to restart them.
+
 The reduce_science argument is needed for CSS data as it does not need to be reduced (i.e. debias, flat-field etc.).
 
 The mode argument is needed to tell the pipeline if it should process all data from a particular date, or if it need to run in real-time.
