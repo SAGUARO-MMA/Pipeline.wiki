@@ -1,49 +1,15 @@
-Latest: Pipeline now starts automatically every night at 5:30pm, Arizona time.
+# **After a restart:**
 
-Created a bash script to start the pipeline in the correct screens. Run
+The median watcher and main pipeline start automatically every night at 5:00pm, Arizona time, from Beast.
 
-bash start_pipeline.sh
+There is a bash script (start_pipeline.sh) which contains the commands to start the median watcher and the main pipeline within screens. This bash script is called by crontab as a cron job every evening (i.e the cron job is "bash start_pipeline.sh").
 
-to perform the below instructions, assuming a normal operation of the pipeline (night mode and correct start).
+Should the computer be restarted or the screens closed, the script will not be able to start the pipeline. To fix this, open a new screen using the "screen" command and activate the saguaro-mma environment using "conda activate saguaro-mma". Use "Ctrl-a, Ctrl-d" inside the screen to detach - you should see a "detached from screen XXXX" message. Do this twice to get 2 new screens with the saguaro-mma environment activated. To see a list of current screens, use "screen -rd" which will display the screens, with their id's and creation date.
 
------
+Update the start_pipeline.sh script with these screen id's, replacing XXXX with the screen id in the lines "screen -drmSX XXXX stuff ...". Use the 2 different screen id's for the different lines. This will now start the median watcher and the main pipeline within the respective screens when the start_pipeline.sh is called. 
 
-There are 2 scripts which need to be run when starting the pipeline. I have opened a screen which has a terminal open in the SAGUARO container - please use this to start the pipeline to prevent multiple instances of the pipeline from being run:
+To restart the pipeline during the night i.e. the screen id's are correct: run the start_pipeline.sh script with "bash start_pipeline.sh".
 
-After logging onto beast on the saguaro account:
-To start the median watcher:
-1) screen -rd 29592
-2) python software/BGreduce/median_watcher.py
-* to detach from a screen: ctrl-a, ctrl-d
+# **For a day run**
 
-Then, to start the pipeline:
-1) screen -rd 29525
-2) python software/BGreduce/pipeline.py --telescope css --reduce_science False --mode day/night --start correct/late --date yyyy/mm/dd --cpu 20
-
-If the screens aren't running, see the bottom note on how to restart them.
-
-The reduce_science argument is needed for CSS data as it does not need to be reduced (i.e. debias, flat-field etc.).
-
-The mode argument is needed to tell the pipeline if it should process all data from a particular date, or if it need to run in real-time.
-- day mode = process data from a particular date, indicated with the date argument or assumed to be the previous day's date 
-- night mode = process data in real-time for the current night's date
-
-The start argument is only needed for the night mode.
-- correct start = start at beginning of night, will process all data
-- late start = start during the night (use to restart pipeline), will prioritize new data and process old data at the end of the night
-
-The date argument is only needed if running in day mode. Can be in the following formats:
-- yyyy/mm/dd
-- yyyy-mm-dd
-- yyyy.mm.dd
-
-The cpu argument is for multiprocessing images in the pipeline. The pipeline will automatically set this to the maximum number of CPUs available if set above this number. If no argument is given, will be set to 1.
-
-If the screen mentioned above has been closed, please follow the following instructions to start the pipeline:
-1) screen (please update the screen number above to this screen you have just created)
-2) singularity shell saguaro-container.simg (opens up an interactive window in the SAGUARO container)
-3) export ZOGYHOME=/home/saguaro/software/ZOGY/ (will update this in the bash at some point)
-4) in one screen python software/BGreduce/median_watcher.py
-5) in a second screen python software/BGreduce/pipeline.py --telescope css --reduce_science False --mode day/night --night_start correct/late --date yyyy/mm/dd --cpu 20
-
-*To check the pipeline is running, open the screen to check the status of the pipeline.
+To run the pipeline during the day on a particular date: first activate the saguaro-mma environment with "conda activate saguaro-mma", and then run the main pipeline with the --date parameter e.g. "python software/Pipeline/saguaro_pipe.py --telescope css --cpu 20 --date yyyy/mm/dd". The number of cpus can be changed to the desired number. It is recommended to run the pipeline within a screen to prevent disconnection issues. After the pipeline has completed, you can deactivate the environment using "conda deactivate" and exit the screen using "exit".
