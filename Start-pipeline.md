@@ -1,4 +1,4 @@
-# **After a restart:**
+# **After a restart**
 
 The median watcher and main pipeline start automatically every night at 5:00pm, Arizona time, from Beast.
 
