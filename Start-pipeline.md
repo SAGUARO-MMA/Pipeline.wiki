@@ -10,7 +10,7 @@ PYTHONPATH=/home/saguaro/software/Pipeline:/home/saguaro/software/ZOGY:/home/sag
 30 17 * * * cd /home/saguaro/software/Pipeline/; python saguaro_pipe.py --telescope css --cpu 16 > saguaro_pipe.log 2>&1
 ```
 
-To restart the pipeline during the night, first kill any instances that are running. (This happens automatically via cronjob at 10:00 Arizona time.)
+To restart the pipeline during the night, first kill any instances that are running.
 
 ```
 kill -9 $(ps aux | grep saguaro_pipe.py | awk '{ print $2 }')
